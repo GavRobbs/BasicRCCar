@@ -1,25 +1,30 @@
 import serial
 import struct
 import time
-from .rcutils import *
-
-serial_port = serial.Serial("/dev/ttyAMA0", 19200, timeout=0.2)
+from rcutils import *
 
 if __name__ == "__main__":
+
+	
+	serial_port = serial.Serial("/dev/ttyAMA0", 19200, timeout=0.3)
+
 
 	#Set up our initial packet
 	last_packet = Packet()
 	sequence = 0
 	current_values = [170, 0, 0, 1500 & 0xFF, (1500 >> 8) & 0xFF, 0, sequence]
-	last_packet.fromInputValues(current_values)
+	print("Serial mock transmitter has started.")
 
 	while True:
-		time.sleep(0.06)
 		try:
+			time.sleep(0.06)
+			last_packet.fromInputValues(current_values)
 			serial_port.write(last_packet.asBytes())
 
+			sequence = (sequence + 1) % 256
+
 			#Read and print the output from our dummy receiver
-			line = serial_port.readline()
+			line = serial_port.read_all()
 			if line:
 				print(line.decode(errors="ignore").strip(), "\n")
 		except KeyboardInterrupt:
@@ -38,14 +43,15 @@ if __name__ == "__main__":
 					raise ValueError("""Left speed and right speed must be between -128 and 127 (inclusive), 
 					servo position must be between 1000 and 2000 (inclusive) and light status must be 0 or 1""")
 
-				sequence = (sequence + 1) % 256
 				current_values = [170, vals[0], vals[1], vals[2] & 0xFF, (vals[2] >> 8) & 0xFF, vals[3], sequence]
-				last_packet.fromInputValues(current_values)
 			except KeyboardInterrupt:
 				#If we press ctrl+c twice, we break the loop
 				break
 			except ValueError as v:
 				print(v, "\n")
+		except Exception as e:
+			print("Error: e")
+			pass
 
 	serial_port.close()
 

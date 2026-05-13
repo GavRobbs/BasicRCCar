@@ -1,2 +1,3 @@
 upload.sh
 venv/
+utils/__pycache__/
