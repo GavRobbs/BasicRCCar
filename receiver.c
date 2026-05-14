@@ -105,7 +105,7 @@ void initTimer()
     TIMSK0 |= (1 << TOIE0);
 
     //Timer 2 is used to PWM the right wheel also with CTC, also to print debug messages
-    TCCR2B |= (1 << CS20) | (1 << CS22);
+    TCCR2B |= (1 << CS20) | | (1 << CS21) | (1 << CS22);
     TCCR2A |= (1 << WGM21) | (1 << WGM20) | (1 << COM2A1);
     TIMSK2 |= (1 << TOIE2);
 
@@ -302,7 +302,7 @@ void update_wheel(Wheel w, int8_t speed)
 	/* This was an interesting AI assisted note, basically since the motor is an inductor, we don't want to rapidly change direction, 
 	so drop it to 0 first, use a small delay, then go to the final speed */
 	*wheelValueReg = 0;
-	_delay_ms(5);
+	_delay_us(500);
 	*wheelValueReg = (uint8_t)finalSpeed; 
 	
 }
@@ -379,13 +379,12 @@ int main(void)
 		//Turn off all motors and lights
 		uart_printf("Shutting down! \n");
 		shutdown();
+		_delay_ms(5);
 	}
 	/* On each iteration, try to read a value from the input buffer. If its a start signal and we're awaiting start,
 	we switch to reading data, otherwise we just accumulate data till we have our 8 bytes, then we parse.*/
 	if(rb_read(&input_buffer, &raw)){
-		//Throw an error if we don't read anything from the ring buffer
-		packet_parser_state = AWAITING_START;
-		numRawBytesRead = 0;
+		//Skip if we don't read anything from the ring buffer
 		continue;
 	}
 
@@ -435,7 +434,6 @@ int main(void)
 		numRawBytesRead = 0;
 	}
 
-	_delay_ms(5);
     }
 
     return 0;
