@@ -105,7 +105,7 @@ void initTimer()
     TIMSK0 |= (1 << TOIE0);
 
     //Timer 2 is used to PWM the right wheel also with CTC, also to print debug messages
-    TCCR2B |= (1 << CS20) | | (1 << CS21) | (1 << CS22);
+    TCCR2B |= (1 << CS20) | (1 << CS21) | (1 << CS22);
     TCCR2A |= (1 << WGM21) | (1 << WGM20) | (1 << COM2A1);
     TIMSK2 |= (1 << TOIE2);
 
@@ -424,6 +424,7 @@ int main(void)
 					showDebugMessage = 0;
 					debug_print_packet(&packet);
 				}
+				lastSequenceCount = packet.seq;
 			}
 			lastPacketTicks = 0;
 			isAlive = 1;
